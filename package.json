@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node scripts/ensure-esbuild-executable.mjs && node scripts/build-mobile-bridge.mjs && node scripts/optimize-main-site-images.mjs && node scripts/build-main-site-redesign.mjs && node scripts/build-family-tools.mjs && node scripts/check-main-site-shell.mjs && node scripts/check-family-tools.mjs && node scripts/check-playroom-menu.mjs && node --import tsx scripts/check-game-routes.ts && node scripts/build-legal.mjs",
+    "prebuild": "node scripts/ensure-esbuild-executable.mjs && node scripts/build-mobile-bridge.mjs && node scripts/optimize-main-site-images.mjs && node scripts/build-main-site-redesign.mjs && node scripts/build-family-tools.mjs && node scripts/tests/translation-routing-2026-09-21.test.mjs && node scripts/check-main-site-shell.mjs && node scripts/check-family-tools.mjs && node scripts/check-playroom-menu.mjs && node --import tsx scripts/check-game-routes.ts && node scripts/build-legal.mjs",
     "build": "next build",
     "hostinger:build": "tsx src/db/migrate.ts && node --run prebuild && next build",
     "start": "node server.js",
@@ -20,6 +20,7 @@
     "images:landing": "node scripts/optimize-landing-images.mjs",
     "legal:build": "node scripts/build-legal.mjs",
     "check:main-site-shell": "node scripts/check-main-site-shell.mjs",
+    "check:translation-routing": "node scripts/tests/translation-routing-2026-09-21.test.mjs",
     "check:playroom-menu": "node scripts/check-playroom-menu.mjs",
     "check:catalog-system": "tsx scripts/check-catalog-system.ts",
     "check:family-tools": "node scripts/check-family-tools.mjs",

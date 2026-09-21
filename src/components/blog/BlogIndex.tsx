@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BLOG_CATEGORIES, BLOG_CATEGORY_LABELS, getPublishedBlogPosts, localizedPost, type BlogCategory, type BlogLanguage } from "@/lib/blog";
+import { resolveCounterpartPath } from "@/lib/public-translation-routes.mjs";
 import { PublicBlogShell } from "./PublicBlogShell";
 
 export async function BlogIndex({ language, category }: { language: BlogLanguage; category?: string }) {
@@ -7,9 +8,10 @@ export async function BlogIndex({ language, category }: { language: BlogLanguage
   const posts = await getPublishedBlogPosts(language, selectedCategory);
   const prefix = language === "en" ? "/EN" : "";
   const dateFormat = new Intl.DateTimeFormat(language === "th" ? "th-TH" : "en-GB", { dateStyle: "long", timeZone: "Asia/Bangkok" });
+  const alternateHref = resolveCounterpartPath(`/blog${selectedCategory ? `?category=${selectedCategory}` : ""}`, language);
 
   return (
-    <PublicBlogShell language={language} alternateHref={`${language === "th" ? "/EN" : ""}/blog${selectedCategory ? `?category=${selectedCategory}` : ""}`}>
+    <PublicBlogShell language={language} alternateHref={alternateHref}>
       <section className="section blog-hero">
         <div className="container blog-hero-inner">
           <div>

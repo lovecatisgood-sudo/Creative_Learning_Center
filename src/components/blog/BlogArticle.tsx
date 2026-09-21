@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BLOG_CATEGORY_LABELS, getPublishedBlogPost, getPublishedBlogPosts, localizedPost, renderBlogMarkdown, type BlogLanguage } from "@/lib/blog";
 import { SITE_URL } from "@/lib/landing/site";
+import { resolveBlogCounterpartPath } from "@/lib/public-translation-routes.mjs";
 import { PublicBlogShell } from "./PublicBlogShell";
 
 export async function BlogArticle({ slug, language }: { slug: string; language: BlogLanguage }) {
@@ -10,7 +11,7 @@ export async function BlogArticle({ slug, language }: { slug: string; language: 
   const content = localizedPost(post, language);
   const prefix = language === "en" ? "/EN" : "";
   const otherPublished = language === "th" ? post.publishedEn : post.publishedTh;
-  const alternateHref = otherPublished ? `${language === "th" ? "/EN" : ""}/blog/${post.slug}` : `${language === "th" ? "/EN" : ""}/blog`;
+  const alternateHref = resolveBlogCounterpartPath(post.slug, language, otherPublished);
   const dateFormat = new Intl.DateTimeFormat(language === "th" ? "th-TH" : "en-GB", { dateStyle: "long", timeZone: "Asia/Bangkok" });
   const related = (await getPublishedBlogPosts(language, post.category)).filter((item) => item.id !== post.id).slice(0, 3);
   const canonicalUrl = `${SITE_URL}${prefix}/blog/${post.slug}`;

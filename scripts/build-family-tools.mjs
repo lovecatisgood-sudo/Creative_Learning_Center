@@ -1,5 +1,6 @@
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { localizePath } from "../src/lib/public-translation-routes.mjs";
 
 const SITE = "https://creative.siamesecat.cafe";
 const ROOT = process.cwd();
@@ -18,6 +19,13 @@ const CAT_FOOD_CALCULATOR_SOURCE = join(ROOT, "tools-source", "cat-food-calculat
 const SKINNY_FILTER_SOURCE = join(ROOT, "tools-source", "skinny-filter");
 const TOOL_PATHS = [ROUTINE_PATH, POLAROID_PATH, CAT_PASSPORT_PATH, CAT_FOOD_CALCULATOR_PATH, SKINNY_FILTER_PATH];
 const DEFAULT_SOCIAL_IMAGE = `${SITE}/landing/og-siamese-cat-creative-club.jpg`;
+const LANGUAGE_SWITCH_SCRIPT = '<script>(() => { const link = document.querySelector("[data-language-switch]"); if (!link) return; const target = new URL(link.href, window.location.origin); target.search = window.location.search; target.hash = window.location.hash; link.href = target.pathname + target.search + target.hash; })();</script>';
+
+function addLanguageSwitchPreservation(html) {
+  return html
+    .replace(/<a class="([^"]*\b(?:lang-pill|tool-navigation__language|lang-link)\b[^"]*)"(?! data-language-switch)/, '<a class="$1" data-language-switch')
+    .replace("</body>", `${LANGUAGE_SWITCH_SCRIPT}</body>`);
+}
 
 function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -28,7 +36,7 @@ function pageUrl(language, path) {
 }
 
 function routeFor(language, path) {
-  return language === "en" ? `/EN${path}` : path;
+  return localizePath(path, language);
 }
 
 function analytics() {
@@ -300,17 +308,21 @@ copyAssets(SKINNY_FILTER_SOURCE, join(OUTPUT, "tools", "skinny-filter", "assets"
 mkdirSync(join(OUTPUT, "tools", "shared"), { recursive: true });
 writeFileSync(join(OUTPUT, "tools", "shared", "navigation.css"), TOOL_NAVIGATION_CSS);
 
-writeFileSync(join(OUTPUT, "main-site", "tools.html"), expandedHub("th"));
-writeFileSync(join(OUTPUT, "main-site", "EN", "tools.html"), expandedHub("en"));
-writeFileSync(join(OUTPUT, "main-site", "tools", "kids-routine-chart.html"), transformRoutine("th"));
-writeFileSync(join(OUTPUT, "main-site", "EN", "tools", "kids-routine-chart.html"), transformRoutine("en"));
-writeFileSync(join(OUTPUT, "main-site", "tools", "polaroid-generator.html"), transformPolaroid("th"));
-writeFileSync(join(OUTPUT, "main-site", "EN", "tools", "polaroid-generator.html"), transformPolaroid("en"));
-writeFileSync(join(OUTPUT, "main-site", "tools", "cat-passport.html"), transformCatPassport("th"));
-writeFileSync(join(OUTPUT, "main-site", "EN", "tools", "cat-passport.html"), transformCatPassport("en"));
-writeFileSync(join(OUTPUT, "main-site", "tools", "cat-food-calculator.html"), transformCatFoodCalculator("th"));
-writeFileSync(join(OUTPUT, "main-site", "EN", "tools", "cat-food-calculator.html"), transformCatFoodCalculator("en"));
-writeFileSync(join(OUTPUT, "main-site", "tools", "skinny-filter.html"), transformSkinnyFilter("th"));
-writeFileSync(join(OUTPUT, "main-site", "EN", "tools", "skinny-filter.html"), transformSkinnyFilter("en"));
+function writeHtml(path, html) {
+  writeFileSync(path, addLanguageSwitchPreservation(html));
+}
+
+writeHtml(join(OUTPUT, "main-site", "tools.html"), expandedHub("th"));
+writeHtml(join(OUTPUT, "main-site", "EN", "tools.html"), expandedHub("en"));
+writeHtml(join(OUTPUT, "main-site", "tools", "kids-routine-chart.html"), transformRoutine("th"));
+writeHtml(join(OUTPUT, "main-site", "EN", "tools", "kids-routine-chart.html"), transformRoutine("en"));
+writeHtml(join(OUTPUT, "main-site", "tools", "polaroid-generator.html"), transformPolaroid("th"));
+writeHtml(join(OUTPUT, "main-site", "EN", "tools", "polaroid-generator.html"), transformPolaroid("en"));
+writeHtml(join(OUTPUT, "main-site", "tools", "cat-passport.html"), transformCatPassport("th"));
+writeHtml(join(OUTPUT, "main-site", "EN", "tools", "cat-passport.html"), transformCatPassport("en"));
+writeHtml(join(OUTPUT, "main-site", "tools", "cat-food-calculator.html"), transformCatFoodCalculator("th"));
+writeHtml(join(OUTPUT, "main-site", "EN", "tools", "cat-food-calculator.html"), transformCatFoodCalculator("en"));
+writeHtml(join(OUTPUT, "main-site", "tools", "skinny-filter.html"), transformSkinnyFilter("th"));
+writeHtml(join(OUTPUT, "main-site", "EN", "tools", "skinny-filter.html"), transformSkinnyFilter("en"));
 
 console.log("family-tools → wrote bilingual tools hub and five browser-based tools");

@@ -1,30 +1,7 @@
 /** @type {import('next').NextConfig} */
-const codingStudentProjectRoutes = [
-  "coding-with-ai/car-maze",
-  "coding-with-ai/cat-vs-dog",
-];
+import { MAIN_SITE_ROUTES } from "./src/lib/public-translation-routes.mjs";
 
-const mainSiteRoutes = [
-  "tools",
-  "tools/kids-routine-chart",
-  "tools/polaroid-generator",
-  "tools/cat-passport",
-  "tools/cat-food-calculator",
-  "tools/skinny-filter",
-  "inside",
-  "playgroup",
-  "creative",
-  "coding-with-ai",
-  ...codingStudentProjectRoutes,
-  "membership",
-  "dinner",
-  "contact",
-  "faq",
-  "first-visit",
-  "about",
-  "editorial-process",
-  "thank-you",
-];
+const mainSiteRoutes = [...MAIN_SITE_ROUTES];
 
 const privateAuthHeaders = [
   { key: "Cache-Control", value: "private, no-cache, no-store, max-age=0, must-revalidate" },

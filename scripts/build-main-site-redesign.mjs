@@ -1,6 +1,8 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
+import { localizePath } from "../src/lib/public-translation-routes.mjs";
+
 const OUT = join(process.cwd(), "public/main-site");
 const SHELL_VERSION = "20260808-seo-v1";
 const ASSET_VERSION = SHELL_VERSION;
@@ -15,36 +17,6 @@ const BLOG_CATEGORIES = [
   { key: "club-news-updates", en: "Inside the Club", th: "เรื่องจากในคลับ" },
   { key: "faq", en: "After School", th: "ชีวิตหลังเลิกเรียน" },
 ];
-const PUBLIC_ROUTES = new Set([
-  "/",
-  "/inside",
-  "/playgroup",
-  "/creative",
-  "/coding-with-ai",
-  "/coding-with-ai/car-maze",
-  "/coding-with-ai/cat-vs-dog",
-  "/little-explorer-program",
-  "/membership",
-  "/dinner",
-  "/contact",
-  "/blog",
-  "/faq",
-  "/first-visit",
-  "/about",
-  "/editorial-process",
-  "/thank-you",
-  "/signup",
-  "/signup/success",
-  "/terms",
-  "/privacy",
-  "/tools",
-  "/tools/kids-routine-chart",
-  "/tools/polaroid-generator",
-  "/tools/cat-passport",
-  "/tools/cat-food-calculator",
-  "/tools/skinny-filter",
-]);
-
 let currentLanguage = "th";
 
 function esc(value) {
@@ -63,13 +35,7 @@ function text(en, th = en) {
 }
 
 function localizedRoute(href, language = currentLanguage) {
-  if (!href.startsWith("/")) return href;
-  const url = new URL(href, "https://creative.siamesecat.cafe");
-  if (!PUBLIC_ROUTES.has(url.pathname)) return href;
-  const localizedPath = language === "en"
-    ? url.pathname === "/" ? "/EN" : `/EN${url.pathname}`
-    : url.pathname;
-  return `${localizedPath}${url.search}${url.hash}`;
+  return localizePath(href, language);
 }
 
 function localizeDocumentLinks(html, language) {

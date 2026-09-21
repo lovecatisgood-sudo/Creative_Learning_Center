@@ -55,7 +55,7 @@ export function PublicBlogShell({
   children,
 }: {
   language: BlogLanguage;
-  alternateHref: string;
+  alternateHref: string | null;
   children: React.ReactNode;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -98,7 +98,11 @@ export function PublicBlogShell({
             <Link data-nav="contact" className="btn btn-primary" href={local("/contact")} onClick={() => setMenuOpen(false)}>{language === "th" ? "ติดต่อเรา" : "Contact Us"}</Link>
           </nav>
           <div className="header-actions">
-            <Link className="lang-toggle" href={alternateHref} hrefLang={language === "th" ? "en" : "th"} aria-label={language === "th" ? "English - เปลี่ยนเป็นภาษาอังกฤษ" : "ไทย - Switch to Thai"}>{language === "th" ? "English" : "ไทย"}</Link>
+            {alternateHref ? (
+              <Link className="lang-toggle" href={alternateHref} hrefLang={language === "th" ? "en" : "th"} aria-label={language === "th" ? "English - เปลี่ยนเป็นภาษาอังกฤษ" : "ไทย - Switch to Thai"}>{language === "th" ? "English" : "ไทย"}</Link>
+            ) : (
+              <span className="lang-toggle" aria-disabled="true" aria-label={language === "th" ? "English - เปลี่ยนเป็นภาษาอังกฤษ" : "ไทย - Switch to Thai"}>{language === "th" ? "English" : "ไทย"}</span>
+            )}
             <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-label={language === "th" ? "เปิดเมนู" : "Open navigation"} onClick={() => setMenuOpen((open) => !open)}><span /><span /><span /></button>
           </div>
         </div>

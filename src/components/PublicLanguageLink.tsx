@@ -3,11 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Lang } from "@/lib/i18n/dictionary";
-
-function counterpartPath(path: string, language: Lang): string {
-  if (language === "th") return path === "/" ? "/EN" : `/EN${path}`;
-  return path;
-}
+import { resolveCounterpartPath } from "@/lib/public-translation-routes.mjs";
 
 export function PublicLanguageLink({
   language,
@@ -18,24 +14,42 @@ export function PublicLanguageLink({
   path: string;
   dark?: boolean;
 }) {
-  const baseHref = counterpartPath(path, language);
+  const baseHref = resolveCounterpartPath(path, language);
   const [href, setHref] = useState(baseHref);
 
   useEffect(() => {
-    setHref(`${baseHref}${window.location.search}${window.location.hash}`);
+    if (!baseHref) {
+      setHref(null);
+      return;
+    }
+    const target = new URL(baseHref, window.location.origin);
+    if (!target.search) target.search = window.location.search;
+    if (!target.hash) target.hash = window.location.hash;
+    setHref(`${target.pathname}${target.search}${target.hash}`);
   }, [baseHref]);
+
+  const className =
+    "inline-flex min-h-[44px] items-center justify-center rounded-full border px-4 text-[13px] font-bold " +
+    (dark ? "border-cream/40 text-cream" : "border-line bg-card text-ink");
+  const label = language === "th" ? "English" : "ไทย";
+  const ariaLabel = language === "th" ? "English - เปลี่ยนเป็นภาษาอังกฤษ" : "ไทย - Switch to Thai";
+
+  if (!href) {
+    return (
+      <span className={className} aria-disabled="true" aria-label={ariaLabel}>
+        {label}
+      </span>
+    );
+  }
 
   return (
     <Link
       href={href}
       hrefLang={language === "th" ? "en" : "th"}
-      aria-label={language === "th" ? "English - เปลี่ยนเป็นภาษาอังกฤษ" : "ไทย - Switch to Thai"}
-      className={
-        "inline-flex min-h-[44px] items-center justify-center rounded-full border px-4 text-[13px] font-bold " +
-        (dark ? "border-cream/40 text-cream" : "border-line bg-card text-ink")
-      }
+      aria-label={ariaLabel}
+      className={className}
     >
-      {language === "th" ? "English" : "ไทย"}
+      {label}
     </Link>
   );
 }
