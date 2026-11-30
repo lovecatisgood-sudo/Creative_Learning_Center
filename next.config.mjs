@@ -99,7 +99,6 @@ const nextConfig = {
     return [
       { source: "/index.html", destination: "/", permanent: true },
       { source: "/EN/index.html", destination: "/EN", permanent: true },
-      { source: "/EN/coding-", destination: "/EN/coding-with-ai", permanent: true },
       { source: "/little-explorer-program", destination: "/playgroup", permanent: true },
       { source: "/little-explorer-program.html", destination: "/playgroup", permanent: true },
       { source: "/EN/little-explorer-program", destination: "/EN/playgroup", permanent: true },

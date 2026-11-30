@@ -7,7 +7,6 @@ export const metadata: Metadata = {
     canonical: "/EN/signup",
     languages: { th: "/signup", en: "/EN/signup", "x-default": "/signup" },
   },
-  robots: { index: false, follow: true },
 };
 
 export default function EnglishSignupLayout({ children }: { children: React.ReactNode }) {
