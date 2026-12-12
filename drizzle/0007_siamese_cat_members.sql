@@ -1,6 +1,35 @@
-CREATE TYPE "public"."member_token_type" AS ENUM('purchase_claim', 'email_verify', 'email_signin');--> statement-breakpoint
-CREATE TYPE "public"."member_consent_type" AS ENUM('terms', 'privacy', 'marketing');--> statement-breakpoint
-CREATE TYPE "public"."member_consent_source" AS ENUM('signup', 'staff', 'email_binding');--> statement-breakpoint
+-- The startup fallback may have created these types before 0007 was recorded.
+-- Accept only the exact public enum, including label order. An unexpected
+-- definition must abort the transaction before any member data is written.
+DO $member_types$
+DECLARE
+  spec record;
+  type_id oid;
+  actual text[];
+BEGIN
+  FOR spec IN
+    SELECT * FROM (VALUES
+      ('member_token_type', ARRAY['purchase_claim', 'email_verify', 'email_signin']),
+      ('member_consent_type', ARRAY['terms', 'privacy', 'marketing']),
+      ('member_consent_source', ARRAY['signup', 'staff', 'email_binding'])
+    ) AS expected(type_name, labels)
+  LOOP
+    type_id := to_regtype(format('public.%I', spec.type_name));
+    IF type_id IS NULL THEN
+      EXECUTE format('CREATE TYPE public.%I AS ENUM (%s)', spec.type_name,
+        (SELECT string_agg(quote_literal(label), ', ' ORDER BY pos)
+           FROM unnest(spec.labels) WITH ORDINALITY AS items(label, pos)));
+    ELSE
+      SELECT array_agg(enumlabel::text ORDER BY enumsortorder) INTO actual
+        FROM pg_catalog.pg_enum WHERE enumtypid = type_id;
+      IF actual IS DISTINCT FROM spec.labels THEN
+        RAISE EXCEPTION 'Unexpected definition of public.%', spec.type_name
+          USING ERRCODE = '42804';
+      END IF;
+    END IF;
+  END LOOP;
+END;
+$member_types$;--> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "member_accounts" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"parent_id" integer NOT NULL,
@@ -85,4 +114,6 @@ SELECT
 	regexp_replace(p."phone", '[^0-9+]', '', 'g'),
 	'th'
 FROM "parents" p
+-- Avoid allocating a new serial ID for every existing parent on each boot.
+WHERE NOT EXISTS (SELECT 1 FROM "member_accounts" m WHERE m."parent_id" = p."id")
 ON CONFLICT ("parent_id") DO NOTHING;

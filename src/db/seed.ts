@@ -5,10 +5,8 @@ import { products } from "./schema";
 import { sql } from "drizzle-orm";
 import { CURRENT_PRODUCT_CATALOG } from "@/lib/product-catalog";
 
-// Current public package set. Products are config, not code — this script is
-// idempotent (upsert on SKU) and deactivates older retired SKUs before seeding.
-const CATALOG = CURRENT_PRODUCT_CATALOG;
-
+// Only initialize a blank catalogue. Price and availability changes need a
+// separate, reviewed operation that preserves existing product identities.
 async function main() {
   if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not set");
   const pool = new Pool({
@@ -17,32 +15,21 @@ async function main() {
       ? { rejectUnauthorized: false }
       : undefined,
   });
-  const db = drizzle(pool);
-
-  console.log(`Seeding ${CATALOG.length} current products…`);
-  await db.update(products).set({ active: false });
-  for (const p of CATALOG) {
-    await db
-      .insert(products)
-      .values({ ...p, active: true })
-      .onConflictDoUpdate({
-        target: products.sku,
-        set: {
-          nameEn: p.nameEn,
-          nameTh: p.nameTh,
-          type: p.type,
-          priceThb: p.priceThb,
-          grants: p.grants,
-          active: true,
-        },
-      });
+  try {
+    const inserted = await drizzle(pool).transaction(async (tx) => {
+      await tx.execute(sql`SET LOCAL lock_timeout = '3s'`);
+      await tx.execute(sql`LOCK TABLE public.products IN SHARE ROW EXCLUSIVE MODE`);
+      const rows = await tx.select({ id: products.id }).from(products).limit(1);
+      if (rows.length) return false;
+      await tx.insert(products).values(CURRENT_PRODUCT_CATALOG.map(p => ({ ...p, active: true })));
+      return true;
+    });
+    console.log(inserted
+      ? `Initialized ${CURRENT_PRODUCT_CATALOG.length} products.`
+      : "Skipped seeding because the catalogue already contains products.");
+  } finally {
+    await pool.end();
   }
-
-  const [{ count }] = await db
-    .select({ count: sql<number>`count(*)::int` })
-    .from(products);
-  console.log(`Done. Products in catalog: ${count}`);
-  await pool.end();
 }
 
 main().catch((err) => {

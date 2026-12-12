@@ -99,10 +99,15 @@ pnpm db:migrate   # creates tables and initializes an empty product catalogue
 ```
 
 On existing installations, compare the migration history with the schema
-and rehearse pending steps on an isolated database before release. The Club
-database already has the member types created by the startup fallback. A
-manual migration can stop at 0007 with a duplicate type error. Leave the
-history intact and keep the standard build command below.
+and rehearse pending steps on an isolated database before release. The startup
+fallback and migration 0007 can both initialize the member types. They
+require the same labels in the same order. If a definition differs, stop
+and investigate before retrying. Never remove an existing type or mark a
+migration as applied by hand. Run `node scripts/check-member-migration.mjs`
+with `MEMBER_TEST_DATABASE=1` and `DATABASE_URL` set to an empty local
+PostgreSQL database named with the suffix `_test`. The test rolls back
+its fixtures. The existing journal entries and their original hashes stay
+intact when an installation has already passed step 0007.
 
 Step 0008 keeps the original journal timestamp. The revised SQL runs only
 where that step is pending. It leaves articles and populated catalogues intact.
@@ -110,7 +115,7 @@ Already migrated databases retain their original migration hashes and data.
 Never reset journal entries or replay SQL from an older checkout to apply it.
 Review editorial corrections and product changes separately.
 
-`pnpm db:seed` deactivates existing SKUs and overwrites prices. Keep it out
+`pnpm db:seed` only initializes an empty catalogue. Keep it out
 of automatic deployments. Test a release with `pnpm check:playroom-menu`
 and run `pnpm check:catalog-system` on a freshly migrated, disposable test
 database with `CATALOG_TEST_DATABASE=1`.
