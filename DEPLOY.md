@@ -92,12 +92,28 @@ Set `UPLOAD_DIR=/var/sccc/uploads` and create it:
 sudo mkdir -p /var/sccc/uploads && sudo chown $USER:$USER /var/sccc/uploads
 ```
 
-## 5. Database migrate + seed
+## 5. Initialize a new, empty database
 
 ```bash
-pnpm db:migrate   # creates all tables
-pnpm db:seed      # inserts the 11 products (idempotent)
+pnpm db:migrate   # creates tables and initializes an empty product catalogue
 ```
+
+On existing installations, compare the migration history with the schema
+and rehearse pending steps on an isolated database before release. The Club
+database already has the member types created by the startup fallback. A
+manual migration can stop at 0007 with a duplicate type error. Leave the
+history intact and keep the standard build command below.
+
+Step 0008 keeps the original journal timestamp. The revised SQL runs only
+where that step is pending. It leaves articles and populated catalogues intact.
+Already migrated databases retain their original migration hashes and data.
+Never reset journal entries or replay SQL from an older checkout to apply it.
+Review editorial corrections and product changes separately.
+
+`pnpm db:seed` deactivates existing SKUs and overwrites prices. Keep it out
+of automatic deployments. Test a release with `pnpm check:playroom-menu`
+and run `pnpm check:catalog-system` on a freshly migrated, disposable test
+database with `CATALOG_TEST_DATABASE=1`.
 
 (`pnpm create-admin ...` in §4 already inserted the admin row. If you skipped it,
 run it now with `DATABASE_URL` set.)
@@ -110,12 +126,17 @@ For Hostinger Node.js Web App hosting, use:
 # Install command
 corepack enable && pnpm install --frozen-lockfile
 
-# Build command (runs pending database migrations first)
-pnpm hostinger:build
+# Build command used by the Creative Club deployment
+pnpm run build
 
 # Start command / entry file
 node server.js
 ```
+
+The server checks pending migrations at startup and verifies the member
+schema. The separate `pnpm hostinger:build` script runs migrations before
+building and lacks that fallback. After release, check `/api/public/health`
+for core database and member readiness and confirm the migration journal.
 
 For a VPS with PM2:
 
@@ -191,7 +212,7 @@ git pull
 pnpm install --frozen-lockfile
 pnpm security:check
 pnpm check:member-release
-pnpm db:migrate        # if the schema changed
+pnpm check:playroom-menu
 pnpm build
 pm2 reload sccc
 ```

@@ -44,14 +44,18 @@ for (const [sku, price] of products) {
   }
 }
 
-if (!migration.includes('WHERE "sku" NOT IN (')) {
-  throw new Error("Migration must deactivate every product outside the current catalogue");
+// The build and startup migrators can run this long after an editor publishes.
+// A populated catalogue, including retired or custom SKUs, must be left intact.
+const sql = migration.replace(/--[^\n]*/g, "").replace(/\s+/g, " ").trim();
+if (/\b(?:blog_posts|UPDATE|DELETE|TRUNCATE|DROP|ALTER|MERGE)\b/i.test(sql)) {
+  throw new Error("0008 must never rewrite articles or existing catalogue rows");
 }
-for (const [currentSku] of products) {
-  const retirementBlock = migration.split("--> statement-breakpoint")[0];
-  if (!retirementBlock.includes(`'${currentSku}'`)) {
-    throw new Error(`Migration retirement allowlist is missing ${currentSku}`);
-  }
+if (!sql.includes('IF EXISTS (SELECT 1 FROM public.products) THEN RETURN; END IF;') ||
+    !sql.includes('LOCK TABLE public.products IN SHARE ROW EXCLUSIVE MODE;') ||
+    !sql.includes('IF NOT EXISTS (SELECT 1 FROM public.products) THEN INSERT INTO public.products') ||
+    !sql.includes('ON CONFLICT ("sku") DO NOTHING;') ||
+    sql.match(/\bINSERT INTO\b/gi)?.length !== 1) {
+  throw new Error("0008 may only initialize an empty catalogue");
 }
 
 for (const staleSignup of ["playgroup-half-day", "playgroup-weekday-full", "playgroup-saturday-pass", "playgroup-sunday-pass"]) {
@@ -89,28 +93,6 @@ if (sitemap.includes('{ path: "/little-explorer-program"')) {
   throw new Error("Retired Little Explorer route remains in the sitemap");
 }
 
-for (const slug of [
-  "first-playgroup-one-hour-two-hours-half-day",
-  "things-to-do-kids-near-mega-bangna",
-  "kids-club-playgroup-bangkok-which-fits-your-day",
-  "after-school-care-bangna-working-parents",
-]) {
-  if (!migration.includes(`WHERE "slug" = '${slug}'`)) {
-    throw new Error(`Migration does not update published article: ${slug}`);
-  }
-}
-
-const kidsClubUpdate = migration
-  .split("--> statement-breakpoint")
-  .find((statement) => statement.includes("WHERE \"slug\" = 'kids-club-playgroup-bangkok-which-fits-your-day'"));
-if (
-  !kidsClubUpdate ||
-  !kidsClubUpdate.includes('"body_en" = replace(regexp_replace(') ||
-  !kidsClubUpdate.includes('"body_th" = replace(regexp_replace(')
-) {
-  throw new Error("Kids-club article migration must apply both section and heading replacements");
-}
-
 for (const [file, source] of [
   ["SellClient", sellClient],
   ["ProductGrid", productGrid],
@@ -132,4 +114,4 @@ for (const guard of [
   if (!orders.includes(guard)) throw new Error(`Order validation is missing: ${guard}`);
 }
 
-console.log("playroom-menu: catalogue, admin sale guards, migration, signup, legal, blog and redirects verified");
+console.log("playroom-menu: catalogue, admin sale guards, empty-only bootstrap, article protection, signup, legal and redirects verified");

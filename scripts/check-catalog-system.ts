@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { eq } from "drizzle-orm";
+import { readMigrationFiles } from "drizzle-orm/migrator";
+import { Client } from "pg";
 import { db } from "../src/db";
 import {
   addonRedemptions,
@@ -69,11 +71,57 @@ async function seedRunningSession(opts: {
   return { session, plannedEndAt };
 }
 
+// Use the real journal entry on an isolated catalogue test database. Roll back
+// the fixtures even if a regression changes an article or an operator's price.
+async function checkPlayroomReplay(connectionString: string) {
+  const migration = readMigrationFiles({ migrationsFolder: "./drizzle" })
+    .find((step) => step.folderMillis === 1786453200000);
+  assert.ok(migration, "missing Playroom migration");
+  const client = new Client({ connectionString });
+  await client.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("SET LOCAL lock_timeout = '3s'");
+    await client.query(`
+      INSERT INTO products (sku, name_en, name_th, type, price_thb, grants)
+      VALUES ('OPERATOR_SPECIAL', 'Custom', 'พิเศษ', 'ADDON', 37, '{}');
+      UPDATE products SET active = false, price_thb = 777 WHERE sku = 'PLAYROOM_ENTRY_1H';
+      INSERT INTO blog_posts (slug, category, title_en, title_th, seo_title_en, seo_title_th,
+          body_en, body_th, published_en, published_th, published_at, updated_at)
+      SELECT slug, 'parenting-guides', 'Bangkok', 'กรุงเทพฯ', 'Playgroup', 'เพลย์กรุ๊ป',
+        'Approved English text', 'เนื้อหาที่อนุมัติ', true, true, '2026-01-01', '2026-01-02'
+      FROM unnest(ARRAY[
+        'first-playgroup-one-hour-two-hours-half-day',
+        'things-to-do-kids-near-mega-bangna',
+        'kids-club-playgroup-bangkok-which-fits-your-day',
+        'after-school-care-bangna-working-parents'
+      ]) AS fixtures(slug)
+    `);
+    const snapshot = async () => (await client.query(`
+      SELECT (SELECT jsonb_agg(p ORDER BY id) FROM products p) AS catalogue,
+             (SELECT jsonb_agg(b ORDER BY id) FROM blog_posts b) AS articles
+    `)).rows[0];
+    const before = await snapshot();
+    for (let pass = 0; pass < 2; pass++) {
+      for (const statement of migration.sql) await client.query(statement);
+      assert.deepEqual(await snapshot(), before, "0008 changed existing products or articles");
+    }
+  } finally {
+    try {
+      await client.query("ROLLBACK");
+    } finally {
+      await client.end();
+    }
+  }
+}
+
 async function main() {
   const url = new URL(process.env.DATABASE_URL || "postgresql://invalid/invalid");
   if (process.env.CATALOG_TEST_DATABASE !== "1" || !url.pathname.toLowerCase().includes("test")) {
     throw new Error("Refusing to run catalogue integration checks outside an explicitly marked test database");
   }
+
+  await checkPlayroomReplay(url.href);
 
   const [admin] = await db.insert(admins).values({
     email: "catalog-test@example.invalid",
@@ -157,7 +205,7 @@ async function main() {
   assert.equal(redemptions.length, 1);
   assert.equal(redemptions[0].type, "extra_hour");
 
-  console.log("catalog-system → active products, 80 THB extension, and Playroom-only session guards verified");
+  console.log("catalog-system → migration replay, active products, 80 THB extension, and Playroom-only session guards verified");
 }
 
 main().then(() => process.exit(0)).catch((error) => {
