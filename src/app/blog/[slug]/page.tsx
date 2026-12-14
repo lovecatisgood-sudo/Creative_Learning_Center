@@ -1,3 +1,4 @@
+import { blogEffectiveDate } from "@/lib/blog-effective-date";
 import type { Metadata } from "next";
 import { BlogArticle } from "@/components/blog/BlogArticle";
 import { getPublishedBlogPost, localizedPost } from "@/lib/blog";
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title,
     description,
     alternates: { canonical, languages },
-    openGraph: { type: "article", title, description, url: canonical, locale: "th_TH", publishedTime: post.publishedAt?.toISOString(), modifiedTime: post.updatedAt.toISOString(), images: [image] },
+    openGraph: { type: "article", title, description, url: canonical, locale: "th_TH", publishedTime: post.publishedAt?.toISOString(), modifiedTime: blogEffectiveDate(post).toISOString(), images: [image] },
     twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }

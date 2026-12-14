@@ -1,3 +1,4 @@
+import { blogEffectiveDate } from "@/lib/blog-effective-date";
 import type { MetadataRoute } from "next";
 import { getPublishedBlogPosts } from "@/lib/blog";
 import { SITE_URL } from "@/lib/landing/site";
@@ -81,8 +82,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (versions.en) languages.en = englishUrl;
     languages["x-default"] = versions.th ? thaiUrl : englishUrl;
     const alternates = { languages };
-    if (versions.th) blogEntries.push({ url: thaiUrl, lastModified: versions.th.updatedAt, changeFrequency: "monthly", priority: 0.7, alternates });
-    if (versions.en) blogEntries.push({ url: englishUrl, lastModified: versions.en.updatedAt, changeFrequency: "monthly", priority: 0.7, alternates });
+    if (versions.th) blogEntries.push({ url: thaiUrl, lastModified: blogEffectiveDate(versions.th), changeFrequency: "monthly", priority: 0.7, alternates });
+    if (versions.en) blogEntries.push({ url: englishUrl, lastModified: blogEffectiveDate(versions.en), changeFrequency: "monthly", priority: 0.7, alternates });
   }
 
   return [...staticEntries, ...gameEntries, ...blogEntries];

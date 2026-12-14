@@ -1,3 +1,4 @@
+import { blogEffectiveDate } from "@/lib/blog-effective-date";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BLOG_CATEGORY_LABELS, getPublishedBlogPost, getPublishedBlogPosts, localizedPost, renderBlogMarkdown, type BlogLanguage } from "@/lib/blog";
@@ -37,7 +38,7 @@ export async function BlogArticle({ slug, language }: { slug: string; language: 
       description: content.seoDescription || content.summary,
       image: absoluteUrl(coverUrl),
       datePublished: post.publishedAt?.toISOString(),
-      dateModified: post.updatedAt.toISOString(),
+      dateModified: blogEffectiveDate(post).toISOString(),
       inLanguage: language,
       articleSection: BLOG_CATEGORY_LABELS[post.category][language],
       mainEntityOfPage: canonicalUrl,
