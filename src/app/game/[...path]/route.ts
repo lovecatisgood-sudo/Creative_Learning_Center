@@ -31,5 +31,7 @@ export async function GET(req: Request) {
   }
 
   const segments = pathname.split("/").filter(Boolean);
-  return serveGameFile(segments.slice(1)); // drop the leading "game"
+  // No validators are issued for audio, so an If-Range requires a full response.
+  const range = req.headers.has("if-range") ? null : req.headers.get("range");
+  return serveGameFile(segments.slice(1), range); // drop the leading "game"
 }

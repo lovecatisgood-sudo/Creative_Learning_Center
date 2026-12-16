@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { serveGameFile } from "../src/lib/game-files";
 import {
   CANONICAL_GAME_DIRECTORY_PATHS,
   canonicalGameDirectoryRedirect,
@@ -47,4 +48,21 @@ assert(middleware.includes("CANONICAL_GAME_DIRECTORY_PATHS"), "Middleware does n
 assert(sitemap.includes("HOSTED_GAMES") && sitemap.includes("gameLocalizedUrls"), "Sitemap does not derive game hreflang entries from the shared registry");
 assert(gameFiles.includes("path.resolve(ROOT, ...segments)") && gameFiles.includes('".webmanifest"'), "Game file serving is not generic enough for a Vite/PWA game build");
 
-console.log("game-routes → hosted game paths, redirects, sitemap alternates, and generic file serving verified");
+async function checkGameAudio() {
+  for (const lang of ["en", "th"]) {
+    const song = ["cat-vs-dog", lang, "assets", "audio", "bgm", "default.mp3"];
+    const bytes = readFileSync(join(root, "game-assets", ...song));
+    const probe = serveGameFile(song, "bytes=0-1");
+    assert(probe.status === 206 && probe.headers.get("content-type") === "audio/mpeg", "Missing MP3 range support");
+    assert(probe.headers.get("content-range") === `bytes 0-1/${bytes.length}`, "Incorrect audio probe range");
+    assert(Buffer.from(await probe.arrayBuffer()).equals(bytes.subarray(0, 2)), "Incorrect audio probe bytes");
+    const tail = serveGameFile(song, "bytes=-16");
+    assert(Buffer.from(await tail.arrayBuffer()).equals(bytes.subarray(-16)), "Incorrect audio suffix");
+    const outside = serveGameFile(song, `bytes=${bytes.length}-`);
+    assert(outside.status === 416 && outside.headers.get("content-range") === `bytes */${bytes.length}`, "Invalid audio seek accepted");
+  }
+}
+
+checkGameAudio().then(() => {
+  console.log("game-routes → hosted game paths, redirects, sitemap alternates, file serving and audio ranges verified");
+});

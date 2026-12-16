@@ -99,6 +99,7 @@
 </div>
 <script defer src="../assets/js/mobile-native-bridge.js"></script>
 <script src="../assets/js/score-sync.js"></script>
+<script src="../assets/js/game-music.js"></script>
 <script src="../assets/js/siamese-session-control.js"></script>
 <script src="../assets/js/vendor/gameanalytics-5.0.0.min.js"></script>
 <script src="../assets/js/gameanalytics-config.js"></script>
@@ -329,30 +330,11 @@ SFX.nuke=function(){ try{ nukeAudio.currentTime=0; const p=nukeAudio.play(); if(
 function primeSFX(){ [lvlAudio,alarmAudio,alarmWAudio,clearAudio,coffeeAudio,painAudio,fartAudio,nukeAudio].forEach(function(a){ try{ a.muted=true; const p=a.play(); if(p&&p.then){ p.then(function(){ a.pause(); a.currentTime=0; a.muted=false; }).catch(function(){ a.muted=false; }); } else { try{a.pause();a.currentTime=0;}catch(e){} a.muted=false; } }catch(e){} }); }
 SFX.oneUp=function(){ const seq=[659.25,783.99,1318.51,1567.98,2093.00]; for(let i=0;i<seq.length;i++){ (function(ff,d){ setTimeout(function(){blip(ff,0.12,'triangle',0.07);},d); })(seq[i],i*90); } };
 SFX.cheer=function(grade){ const seq=[523.25,659.25,783.99,1046.50]; for(let i=0;i<seq.length;i++){ (function(ff,d){ setTimeout(function(){blip(ff,0.13,'triangle',0.06);},d); })(seq[i],i*70); } if(grade==='S'){ setTimeout(function(){blip(1318.51,0.2,'triangle',0.07);},300); } noise(0.25,0.05); };
-// ---- background music: scenario tracks (Default / Mini-Boss / Big-Boss), crossfaded ----
+// The original mix is baked into the files for iOS.
 const MUSIC=(function(){
-  const VOL=1.0;                       // music level is BAKED into the files (x0.5) - iOS ignores element volume, so the mix must live in the audio itself (06-12 mobile fix)
   const SRC={ default:'assets/audio/bgm/default.mp3', mini:'assets/audio/bgm/mini-boss.mp3', boss:'assets/audio/bgm/big-boss.mp3', mechstage:'assets/audio/bgm/mech_stage.mp3', mechboss:'assets/audio/bgm/mech_boss.mp3', wteacup:'assets/audio/bgm/wonderland/mad-teacup.mp3', wace:'assets/audio/bgm/wonderland/ace-of-hearts.mp3', wshroom:'assets/audio/bgm/wonderland/elder-shroom.mp3', wcandy:'assets/audio/bgm/wonderland/candy-monster.mp3', wstage:'assets/audio/bgm/wonderland/stage.mp3' };
-  const TRK={}; let on=true, cur=null, started=false, fadeTimer=null, duckF=1;
-  function ensure(){ if(started)return; for(const k in SRC){ const a=new Audio(); a.src=SRC[k]; a.loop=true; a.preload=(k==='default')?'auto':'metadata';   /* SB5: only the stage-1 track blocks the wifi; everything else streams on demand */ a.volume=0; audioRetry(a); TRK[k]=a; } started=true; }
-  function applyFade(){ if(fadeTimer)return; let t=0; fadeTimer=setInterval(function(){ t++; let done=true;
-    for(const k in TRK){ const a=TRK[k]; const isCur=(on&&k===cur); const want=isCur?VOL*duckF:0;
-      if(isCur){ a.muted=false; if(Math.abs(want-a.volume)<0.06){ try{a.volume=want;}catch(e){} } else { try{a.volume=clamp(a.volume+0.08,0,1);}catch(e){} done=false; } }
-      else { a.muted=true;   // iOS honors muted even though it ignores volume
-        try{a.volume=clamp(a.volume-0.12,0,1);}catch(e){}
-        if(a.volume<0.06 || t>=16){ try{a.volume=0;}catch(e){} if(!a.paused)a.pause(); } else done=false; } }
-    if(done){clearInterval(fadeTimer);fadeTimer=null;} },30); }
-  function kick(){ if(on&&cur&&TRK[cur]){ TRK[cur].muted=false; const p=TRK[cur].play(); if(p&&p.catch)p.catch(function(){}); } }
-  function play(key){ ensure(); if(!TRK[key])return; cur=key; kick(); applyFade(); }
   function pick(){ if(G&&G.special){ if(G.special.world==='wonder'){ if(G.boss){ if(G.boss.tier==='giant')return 'wcandy'; if(G.boss.wmini==='teacup')return 'wteacup'; if(G.boss.wmini==='ace')return 'wace'; if(G.boss.wmini==='golem')return 'wshroom'; } if(G.minis&&G.minis.length&&G.special.wphase==='bossing')return 'wcandy'; return 'wstage'; } if(G.boss&&G.boss.tier==='giant')return G.boss.mech?'mechboss':'boss'; return 'mechstage'; } if(G&&(G.boss||(G.minis&&G.minis.length))){ return (G.boss&&G.boss.tier==='giant')?(G.boss.wmusic||(G.boss.mech?'mechboss':'boss')):'mini'; } return 'default'; }
-  function start(){ ensure(); play(pick()); }
-  function update(){ if(started&&state===STATE.PLAY){ const k=pick(); if(k!==cur)play(k); } }
-  function stop(){ if(fadeTimer){clearInterval(fadeTimer);fadeTimer=null;} for(const k in TRK){ TRK[k].pause(); TRK[k].volume=0; } cur=null; }
-  function toggle(){ on=!on; kick(); applyFade(); return on; }
-  function duck(f){ duckF=f; applyFade(); }
-  function prime(){ ensure(); for(const k in TRK){ if(k==='default')continue; const a=TRK[k]; try{ a.muted=true; const p=a.play(); if(p&&p.then){ p.then(function(){ a.pause(); a.currentTime=0; a.muted=false; }).catch(function(){ a.muted=false; }); } else { try{a.pause();a.currentTime=0;}catch(e){} a.muted=false; } }catch(e){} } }
-  function prefetch(k){ try{ const a=TRK[k]; if(a&&a.preload!=='auto'){ a.preload='auto'; a.load(); } }catch(e){} }
-  return {start,stop,toggle,update,duck,prime,prefetch,isOn:function(){return on;}};
+  return createGameMusic(SRC,pick,_unmuteEl?.src);
 })();
 
 // ---- input ----
@@ -1143,7 +1125,9 @@ function enterSpecial(type){ G.special={...PORTALS[type],bonus:0}; G.portalsUsed
 // ---- update ----
 function update(dt){ if(state!==STATE.PLAY)return;
   let idt=dt; const rdt=dt; if(G.hitstop>0){G.hitstop-=dt; if(G.hitstop>0){ idt=dt*HITSTOP_CAT; dt*=0.15; } }
-  G.t+=dt; G.wave=G.stage; MUSIC.update(); if(G.t>1&&!G._bgmWarm){ G._bgmWarm=true; try{ MUSIC.prefetch('mini'); MUSIC.prefetch('boss'); }catch(e){} } 
+  G.t+=dt; G.wave=G.stage; MUSIC.update();
+  if(G.approaching)MUSIC.prefetch(G.special?(G.special.world==='wonder'?'wcandy':'mechboss'):'boss');
+  else if(!G.special&&G.stage>=2&&G.miniTimer<=6&&!G.boss)MUSIC.prefetch('mini');
   if(G.iframes>0)G.iframes-=rdt; if(G.hurtFlash>0)G.hurtFlash-=dt; if(G.poison>0)G.poison-=dt; if(G.bombFlash>0)G.bombFlash-=dt; if(G.mercy>0)G.mercy-=dt; if(G.stageClear>0)G.stageClear-=dt; if(G.warn>0)G.warn-=dt; if(G.tip>0)G.tip-=dt; if(G.caffeine>0)G.caffeine-=dt;
   if(G.caffeine>0){ if(Math.random()<0.7){const a=Math.random()*Math.PI*2,sp=rnd(40,170);G.fx.push({type:'spark',x:G.cat.x+rnd(-12,12),y:G.cat.y+rnd(-10,10),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:rnd(0.25,0.5),max:0.5,col:['#FFD23F','#2FD9FF','#FFFFFF','#FFE7B0'][(Math.random()*4)|0]});} if(Math.random()<0.5){G.fx.push({type:'spark',x:rnd(0,W),y:H,vx:0,vy:-rnd(320,640),life:0.45,max:0.45,col:'#FFE7B0'});} }
   // CELEBRATION PAUSE: after a stage clear, freeze gameplay (only fx animate) while the cheer plays, then advance
@@ -1172,7 +1156,7 @@ function update(dt){ if(state!==STATE.PLAY)return;
     }
     G.clearPending=false;
     if(G.specialDone){ if(WONDER_FINAL&&G.finalPending){ G.finalPending=false; G.specialDone=false; G.clearPending=false; try{lsSet('scvd_wonder','1');}catch(e){} G.enemies=[];G.ebullets=[];G.hazards=[];G.minis=[];G.boss=null;G.beam=null;G.wbeams.length=0; G.endPortal={x:W/2,y:-40,vy:70,r:30}; G.warn=2.4; G.warnText='THE CAFÉ AWAITS'; SFX.cheer('S'); MUSIC.duck(0.6); return; } if(G.awardPending){ G.awardPending=false; G.award={t:0}; try{lsSet('scvd_wonder','1');}catch(e){} MUSIC.duck(0.3); SFX.cheer('S'); return; } G.specialDone=false; G.special=null; G.beam=null; G.wbeams.length=0; G.stage=G.returnStage||(G.stage+1); G.enemies=[];G.ebullets=[];G.hazards=[];G.minis=[];G.boss=null; G.stageStart=G.t; G.giantOut=false; G.approaching=false; G.bossApproach=0; G.stageHits=0; G.stageComboPeak=0; G.campT=0; G.campN=0; G.spawnBudget=6; G.nuke=null; G.pickups=G.pickups.filter(function(p){return p.type!=='nuke'&&p.type!=='life';}); MUSIC.duck(1); }
-    else if(G.portalPending){ G.portalOffer={type:G.portalPending,x:W/2,y:-40,vy:80,r:30}; try{ if(G.portalPending==='wonder'){ ['wstage','wteacup','wace','wshroom','wcandy'].forEach(function(k){MUSIC.prefetch(k);}); } else { MUSIC.prefetch('mechstage'); MUSIC.prefetch('mechboss'); } }catch(e){} G.portalPending=null; G.enemies=[];G.ebullets=[];G.hazards=[]; G.stageStart=G.t; G.giantOut=false; G.approaching=false; G.bossApproach=0; G.stageHits=0; G.stageComboPeak=0; G.campT=0; G.campN=0; G.spawnBudget=6; MUSIC.duck(1); }
+    else if(G.portalPending){ G.portalOffer={type:G.portalPending,x:W/2,y:-40,vy:80,r:30}; MUSIC.prefetch(G.portalPending==='wonder'?'wstage':'mechstage'); G.portalPending=null; G.enemies=[];G.ebullets=[];G.hazards=[]; G.stageStart=G.t; G.giantOut=false; G.approaching=false; G.bossApproach=0; G.stageHits=0; G.stageComboPeak=0; G.campT=0; G.campN=0; G.spawnBudget=6; MUSIC.duck(1); }
     else { G.stage++; G.stageStart=G.t; G.enemies=[]; G.ebullets=[]; G.hazards=[]; G.giantOut=false; G.approaching=false; G.bossApproach=0; G.stageHits=0; G.stageComboPeak=0; G.campT=0; G.campN=0; G.spawnBudget=6; MUSIC.duck(1); }
   }
   if(G.endPortal){ const ep=G.endPortal; // BETA FINALE: the cafe badge parks like a portal; flying in ends the game with honors
@@ -1235,7 +1219,7 @@ function update(dt){ if(state!==STATE.PLAY)return;
     if(G.special&&G.special.world==='wonder'){
       // WONDERLAND GAUNTLET: wave1 -> MAD TEACUP -> lull -> ACE OF HEARTS -> lull -> ELDER SHROOM (drops the 1-UP) -> lull -> approach -> CANDY MONSTER
       const wp=G.special.wphase||'w1';
-      const _herald=function(idx,nm){ G.special.wphase='herald'+idx; G.special.heraldT=3.2; G.warn=3.2; G.warnText=nm+' INCOMING'; SFX.alarm(); MUSIC.duck(0.28); };
+      const _herald=function(idx,nm){ MUSIC.prefetch(['wteacup','wace','wshroom'][idx]); G.special.wphase='herald'+idx; G.special.heraldT=3.2; G.warn=3.2; G.warnText=nm+' INCOMING'; SFX.alarm(); MUSIC.duck(0.28); };
       if(G.approaching){ G.bossApproach-=dt; if(G.bossApproach<=0){ G.approaching=false; G.giantOut=true; SFX.alarmStop(); MUSIC.duck(1); spawnBoss('giant'); } }
       else if(wp==='w1'){ if(intoStage>10)_herald(0,'MAD TEACUP'); }
       else if(wp==='herald0'||wp==='herald1'||wp==='herald2'){ G.special.heraldT-=dt;
@@ -1256,7 +1240,7 @@ function update(dt){ if(state!==STATE.PLAY)return;
         const w2=intoStage-(G.special.wave2Start||0), esc=clamp(w2/16,0,1);
         G.special.rockT=(G.special.rockT||1.5)-dt;
         if(G.special.rockT<=0){ spawnHazard('boulder',rnd(50,W-50),G.wave); if(Math.random()<esc*0.5)spawnHazard('boulder',rnd(50,W-50),G.wave); G.special.rockT=rnd(2.2,3.4)-esc*1.7; }
-        if(w2>16){ dropNuke(); G.special.phase='nukeout'; G.special.nukeFallback=10.0; }   // overwhelm peak -> THE NUKE
+        if(w2>16){ MUSIC.prefetch('mechboss'); dropNuke(); G.special.phase='nukeout'; G.special.nukeFallback=10.0; }   // overwhelm peak -> THE NUKE
       }
       else if(phase==='nukeout'){
         if(!G.special.nukeUsed && !G.nuke){ G.special.rockT=(G.special.rockT||1)-dt; if(G.special.rockT<=0){ spawnHazard('boulder',rnd(50,W-50),G.wave); G.special.rockT=rnd(1.0,1.8); } }

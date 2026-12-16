@@ -9,11 +9,61 @@ const gameFiles = [
   "game-assets/cat-vs-dog/th/index.html",
 ];
 
+const music = new Script(await readFile(path.join(root, "game-assets/cat-vs-dog/assets/js/game-music.js"), "utf8"));
+// Delay the silent unlock until after the boss has been selected, as happens
+// on slow connections. Only a real playing event can retire the previous song.
+{
+  const audio = [];
+  const window = new EventTarget();
+  class Audio extends EventTarget {
+    paused = true;
+    readyState = 4;
+    constructor() { super(); audio.push(this); }
+    pause() { this.paused = true; }
+    play() {
+      this.paused = false;
+      if (this.src === "silence") return new Promise(resolve => { this.unlock = resolve; });
+      return Promise.resolve();
+    }
+  }
+  music.runInNewContext({ window, document: {}, navigator: {}, Audio, setInterval, clearInterval, setTimeout, clearTimeout });
+  let key = "default";
+  const player = window.createGameMusic({ default: "stage", boss: "boss" }, () => key, "silence");
+  player.prime();
+  player.start();
+  const [stage, boss] = audio;
+  stage.dispatchEvent(new Event("playing"));
+  assert.equal(boss.src, "silence");
+  key = "boss";
+  player.update();
+  boss.unlock();
+  await Promise.resolve();
+  assert.ok(!stage.paused && !boss.paused, "Slow unlock interrupted the handoff");
+  boss.dispatchEvent(new Event("playing"));
+  assert.ok(stage.paused && !boss.paused, "Only the boss song should play");
+  boss.pause();
+  window.dispatchEvent(new Event("pointerup"));
+  assert.ok(!boss.paused, "An interrupted song did not recover on a gesture");
+  player.toggle();
+  window.dispatchEvent(new Event("online"));
+  assert.ok(boss.paused, "Reconnecting bypassed mute");
+  player.stop();
+}
+let soundtrack;
 for (const relative of gameFiles) {
   const html = await readFile(path.join(root, relative), "utf8");
   const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map((match) => match[1]);
   assert.ok(scripts.length > 0, `${relative}: expected an inline game script`);
   for (const source of scripts) new Script(source);
+  assert.ok(html.includes('src="../assets/js/game-music.js"'), `${relative}: music player is missing`);
+  const songs = new Set(html.match(/assets\/audio\/bgm\/[\w/-]+\.mp3/g));
+  assert.ok(songs.size >= 10, `${relative}: missing stage or boss music`);
+  if (soundtrack) assert.deepEqual(songs, soundtrack, "English and Thai soundtrack paths differ");
+  soundtrack = songs;
+  for (const song of songs) {
+    const file = await stat(path.join(root, path.dirname(relative), song));
+    assert.ok(file.isFile() && file.size > 1024, `${relative}: missing song or unresolved Git LFS pointer for ${song}`);
+  }
   assert.match(html, /cfg\.loginEnabled/, `${relative}: game login UI must honor the server feature flag`);
   assert.doesNotMatch(html, /Royalty|high-score players get rewards|\u0e23\u0e32\u0e07\u0e27\u0e31\u0e25/, `${relative}: prize-oriented login copy remains`);
   assert.match(html, /HOUSE_AD_BROWSER_COOLDOWN=120000/, `${relative}: browser ad cooldown is missing`);
