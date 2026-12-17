@@ -127,7 +127,8 @@ for (const language of ["th", "en"]) {
   for (const retired of ["18,000 THB", "9,200 THB", "1,500 THB", "999 THB", "Meal Care Value — 250 THB"]) {
     if (playgroup.includes(retired)) throw new Error(`${language}/playgroup.html contains retired offer: ${retired}`);
   }
-  if (!dinner.includes('<a class="cafe-logo-panel" href="https://siamesecat.cafe/"')) {
+  const cafeHome = language === "th" ? "https://siamesecat.cafe/th/" : "https://siamesecat.cafe/";
+  if (!dinner.includes(`<a class="cafe-logo-panel" href="${cafeHome}"`)) {
     throw new Error(`${language}/dinner.html café logo is not linked`);
   }
   if (!contact.includes("data-contact-form") || !contact.includes("https://wa.me/66952413028")) {
