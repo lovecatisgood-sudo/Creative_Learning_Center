@@ -184,7 +184,7 @@ function routineFamilyLinks(language) {
 function polaroidFamilyLinks(language) {
   const isEnglish = language === "en";
   const club = isEnglish ? "/EN/creative" : "/creative";
-  const cafe = isEnglish ? "https://siamesecat.cafe/" : "https://siamesecat.cafe/th/";
+  const cafe = isEnglish ? "https://siamesecat.cafe/" : "https://siamesecat.cafe/th/blog-th/first-visit-siamese-cat-cafe-bangna-th/";
   return `<section class="section"><div class="wrap"><span class="section-kicker">${isEnglish ? "Make a real memory" : "สร้างความทรงจำจริง"}</span><h2>${isEnglish ? "A simple frame for the photos you already love" : "กรอบเล็ก ๆ สำหรับรูปที่คุณชอบอยู่แล้ว"}</h2><div class="brand-grid"><a class="brand-card" href="${club}"><h3>Siamese Cat Creative Club</h3><p>${isEnglish ? "Explore a parent-accompanied Kids Playroom and separate after-school support for families around Bangna." : "ดู Kids Playroom ที่ผู้ปกครองอยู่ด้วยและบริการดูแลหลังเลิกเรียนแยกสำหรับครอบครัวแถวบางนา"}</p><span class="linkline">${isEnglish ? "Explore the Creative Club →" : "ดูครีเอทีฟคลับ →"}</span></a><a class="brand-card" href="${cafe}" rel="noopener"><h3>Siamese Cat Café</h3><p>${isEnglish ? "Turn a photo you took at the café into a keepsake frame directly in your browser." : "นำรูปที่คุณถ่ายจากคาเฟ่มาใส่กรอบเก็บความทรงจำได้ทันทีในเบราว์เซอร์"}</p><span class="linkline">${isEnglish ? "Visit the café →" : "เยี่ยมชมคาเฟ่ →"}</span></a></div></div></section>`;
 }
 
