@@ -1,12 +1,29 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
 import type { Lang } from "@/lib/i18n/dictionary";
 import { PublicLanguageLink } from "@/components/PublicLanguageLink";
 import { Logo } from "@/components/Logo";
 
+function displayLegalPhone(html: string, language: Lang) {
+  const number = "+66 095 241 3028";
+  const line = (language === "en" ? "Telephone: " : "โทรศัพท์: ") + number;
+  const summaryEnd = html.indexOf("</blockquote>");
+  const first = html.indexOf(line);
+  const last = html.lastIndexOf(line);
+  if (first < 0 || first >= summaryEnd || last <= summaryEnd ||
+      html.split(number).length !== 3) return html;
+  return html.replaceAll(line, line.replace(number, "+66 95 241 3028"));
+}
+
 export function LegalArticle({ html, language, path }: { html: string; language: Lang; path: string }) {
   const homeUrl = language === "en" ? "/EN" : "/";
+  const pathname = usePathname();
+  const search = useSearchParams();
+  const expected = (language === "en" ? "/EN" : "") + path;
+  const approved = (path === "/terms" || path === "/privacy") &&
+    pathname === expected && !search.toString();
   const backLabel = language === "th" ? "กลับหน้าหลัก" : "Back to home";
 
   return (
@@ -31,7 +48,7 @@ export function LegalArticle({ html, language, path }: { html: string; language:
 
         <article
           className="legal-prose mt-4"
-          dangerouslySetInnerHTML={{ __html: html }}
+          dangerouslySetInnerHTML={{ __html: approved ? displayLegalPhone(html, language) : html }}
         />
 
         <div className="mt-10 border-t border-line pt-6">

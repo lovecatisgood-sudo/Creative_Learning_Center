@@ -7,6 +7,19 @@ import { CANONICAL_GAME_DIRECTORY_PATHS } from "@/lib/game-routes";
 // getSession(); this only bounces obviously-unauthenticated requests early.
 const SESSION_COOKIE = "sccc_admin";
 const CANONICAL_TRAILING_SLASH_PATHS = new Set(CANONICAL_GAME_DIRECTORY_PATHS);
+// S001–S010. Other query strings and signup subpages retain their own policies.
+const ENGLISH_SIGNUP_QUERIES = new Set([
+  "",
+  "?program=creative-meal",
+  "?program=playroom-1h",
+  "?program=playroom-2h",
+  "?program=playroom-clay-large",
+  "?program=playroom-clay-small",
+  "?program=playroom-crayon",
+  "?program=playroom-extra-adult",
+  "?program=playroom-extra-hour",
+  "?program=playroom-general",
+]);
 
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -45,6 +58,13 @@ export function middleware(req: NextRequest) {
   requestHeaders.set("x-sccc-language", pathname === "/EN" || pathname.startsWith("/EN/") ? "en" : "th");
   requestHeaders.set("x-sccc-pathname", pathname);
   const nextWithLanguage = () => NextResponse.next({ request: { headers: requestHeaders } });
+
+  if (pathname === "/EN/signup" && (req.method === "GET" || req.method === "HEAD")
+      && ENGLISH_SIGNUP_QUERIES.has(req.nextUrl.search)) {
+    const response = nextWithLanguage();
+    response.headers.set("X-Robots-Tag", "noindex, follow");
+    return response;
+  }
 
   const isLoginPage = pathname === "/admin/login";
   const isLoginApi = pathname === "/api/admin/login";

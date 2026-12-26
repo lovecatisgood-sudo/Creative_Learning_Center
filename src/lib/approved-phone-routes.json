@@ -60,6 +60,10 @@
       "file": "EN/playgroup.html",
       "contact": false
     },
+    "/EN/tools/cat-food-calculator": {
+      "file": "EN/tools/cat-food-calculator.html",
+      "contact": false
+    },
     "/EN/tools/kids-routine-chart": {
       "file": "EN/tools/kids-routine-chart.html",
       "contact": false
@@ -114,6 +118,10 @@
     },
     "/playgroup": {
       "file": "playgroup.html",
+      "contact": false
+    },
+    "/tools/cat-food-calculator": {
+      "file": "tools/cat-food-calculator.html",
       "contact": false
     },
     "/tools/kids-routine-chart": {
