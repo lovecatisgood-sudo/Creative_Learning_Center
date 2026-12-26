@@ -54,7 +54,7 @@ for (const page of pages) {
   // The unlinked passport footer repeats the café name in adjacent text.
   const passport = page.file === "tools/cat-passport.html" || page.file === "EN/tools/cat-passport.html";
   const footer = '<footer class="footer">';
-  const logo = '<img alt="" src="/tools/cat-passport/assets/siamese-cat-cafe-logo.png" width="96" height="96">';
+  const logo = '<img alt="" src="/tools/cat-passport/assets/siamese-cat-cafe-logo.png" width="76" height="76">';
   const signature = footer + logo + '<strong>Siamese Cat Creative Club</strong><br>© 2026 Siamese Cat Cafe</footer>';
   const logoIndex = passport ? html.indexOf(signature) : -1;
   if (passport && (logoIndex < 0 || logoIndex !== html.lastIndexOf(signature))) {
