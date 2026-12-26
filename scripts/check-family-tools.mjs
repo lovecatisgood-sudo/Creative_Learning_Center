@@ -51,11 +51,22 @@ for (const page of pages) {
   const jsonLd = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
   if (!jsonLd.length) throw new Error(`${page.file} is missing JSON-LD`);
   for (const [, block] of jsonLd) JSON.parse(block);
-  for (const [, image] of html.matchAll(/(<img\b[^>]*>)/g)) {
+  // The unlinked passport footer repeats the café name in adjacent text.
+  const passport = page.file === "tools/cat-passport.html" || page.file === "EN/tools/cat-passport.html";
+  const footer = '<footer class="footer">';
+  const logo = '<img alt="" src="/tools/cat-passport/assets/siamese-cat-cafe-logo.png" width="96" height="96">';
+  const signature = footer + logo + '<strong>Siamese Cat Creative Club</strong><br>© 2026 Siamese Cat Cafe</footer>';
+  const logoIndex = passport ? html.indexOf(signature) : -1;
+  if (passport && (logoIndex < 0 || logoIndex !== html.lastIndexOf(signature))) {
+    throw new Error(`${page.file} must have one decorative logo beside the passport footer text`);
+  }
+  for (const match of html.matchAll(/(<img\b[^>]*>)/g)) {
+    const image = match[0];
     if (!/\bwidth="\d+"/.test(image) || !/\bheight="\d+"/.test(image)) throw new Error(`${page.file} contains an image without intrinsic dimensions`);
     const source = image.match(/\bsrc="(\/tools\/[^"?#]+)"/)?.[1];
     if (source && !existsSync(join(ROOT, "public", source))) throw new Error(`${page.file} references a missing local image: ${source}`);
-    if (/\balt="\s*"/.test(image)) throw new Error(`${page.file} contains an image with empty alternative text`);
+    const decorativeLogo = passport && match.index === logoIndex + footer.length && image === logo;
+    if (!decorativeLogo && /\balt="\s*"/.test(image)) throw new Error(`${page.file} contains an image with empty alternative text`);
   }
   for (const [, heading] of html.matchAll(/<h3\b[^>]*>([\s\S]*?)<\/h3>/g)) {
     if (!heading.replace(/<[^>]+>/g, "").trim()) throw new Error(`${page.file} contains an empty card heading`);
