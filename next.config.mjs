@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
 import { MAIN_SITE_ROUTES } from "./src/lib/public-translation-routes.mjs";
+import { readFileSync } from "node:fs";
+
+const phoneDocuments = JSON.parse(readFileSync(new URL("./src/lib/approved-phone-routes.json", import.meta.url), "utf8")).static;
 
 const mainSiteRoutes = [...MAIN_SITE_ROUTES];
 
@@ -127,6 +130,7 @@ const nextConfig = {
   },
   async rewrites() {
     return [
+      ...Object.keys(phoneDocuments).map((source) => ({ source, destination: "/scc-contact-document" })),
       { source: "/", destination: "/main-site/index.html" },
       { source: "/EN", destination: "/main-site/EN/index.html" },
       ...mainSiteRoutes.map((route) => ({

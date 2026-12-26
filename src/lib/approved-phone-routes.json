@@ -1,0 +1,178 @@
+{
+  "static": {
+    "/": {
+      "file": "index.html",
+      "contact": false
+    },
+    "/EN": {
+      "file": "EN/index.html",
+      "contact": false
+    },
+    "/EN/about": {
+      "file": "EN/about.html",
+      "contact": false
+    },
+    "/EN/coding-with-ai": {
+      "file": "EN/coding-with-ai.html",
+      "contact": false
+    },
+    "/EN/coding-with-ai/car-maze": {
+      "file": "EN/coding-with-ai/car-maze.html",
+      "contact": false
+    },
+    "/EN/coding-with-ai/cat-vs-dog": {
+      "file": "EN/coding-with-ai/cat-vs-dog.html",
+      "contact": false
+    },
+    "/EN/contact": {
+      "file": "EN/contact.html",
+      "contact": true
+    },
+    "/EN/creative": {
+      "file": "EN/creative.html",
+      "contact": false
+    },
+    "/EN/dinner": {
+      "file": "EN/dinner.html",
+      "contact": false
+    },
+    "/EN/editorial-process": {
+      "file": "EN/editorial-process.html",
+      "contact": false
+    },
+    "/EN/faq": {
+      "file": "EN/faq.html",
+      "contact": false
+    },
+    "/EN/first-visit": {
+      "file": "EN/first-visit.html",
+      "contact": false
+    },
+    "/EN/inside": {
+      "file": "EN/inside.html",
+      "contact": false
+    },
+    "/EN/membership": {
+      "file": "EN/membership.html",
+      "contact": false
+    },
+    "/EN/playgroup": {
+      "file": "EN/playgroup.html",
+      "contact": false
+    },
+    "/EN/tools/kids-routine-chart": {
+      "file": "EN/tools/kids-routine-chart.html",
+      "contact": false
+    },
+    "/about": {
+      "file": "about.html",
+      "contact": false
+    },
+    "/coding-with-ai": {
+      "file": "coding-with-ai.html",
+      "contact": false
+    },
+    "/coding-with-ai/car-maze": {
+      "file": "coding-with-ai/car-maze.html",
+      "contact": false
+    },
+    "/coding-with-ai/cat-vs-dog": {
+      "file": "coding-with-ai/cat-vs-dog.html",
+      "contact": false
+    },
+    "/contact": {
+      "file": "contact.html",
+      "contact": true
+    },
+    "/creative": {
+      "file": "creative.html",
+      "contact": false
+    },
+    "/dinner": {
+      "file": "dinner.html",
+      "contact": false
+    },
+    "/editorial-process": {
+      "file": "editorial-process.html",
+      "contact": false
+    },
+    "/faq": {
+      "file": "faq.html",
+      "contact": false
+    },
+    "/first-visit": {
+      "file": "first-visit.html",
+      "contact": false
+    },
+    "/inside": {
+      "file": "inside.html",
+      "contact": false
+    },
+    "/membership": {
+      "file": "membership.html",
+      "contact": false
+    },
+    "/playgroup": {
+      "file": "playgroup.html",
+      "contact": false
+    },
+    "/tools/kids-routine-chart": {
+      "file": "tools/kids-routine-chart.html",
+      "contact": false
+    }
+  },
+  "blog": [
+    "/EN/blog",
+    "/EN/blog/after-school-care-bangna-working-parents",
+    "/EN/blog/after-school-care-or-tutoring-bangna",
+    "/EN/blog/building-emotional-regulation-in-children",
+    "/EN/blog/calm-bedtime-routine-toddlers-preschoolers",
+    "/EN/blog/can-six-year-old-learn-coding-with-ai",
+    "/EN/blog/coding-robotics-lego-classes-kids-mega-bangna",
+    "/EN/blog/creative-activities-kids-without-structured-classes",
+    "/EN/blog/easy-thai-recipes-for-kids-under-3",
+    "/EN/blog/first-playgroup-one-hour-two-hours-half-day",
+    "/EN/blog/healthy-screen-habits-for-young-children",
+    "/EN/blog/homework-support-not-private-tutoring-after-school",
+    "/EN/blog/how-children-build-playable-game-with-ai",
+    "/EN/blog/indoor-playground-or-creative-class-mega-bangna",
+    "/EN/blog/kids-club-playgroup-bangkok-which-fits-your-day",
+    "/EN/blog/kids-coding-trial-siamese-cat-creative-club",
+    "/EN/blog/learning-materials-for-3-year-olds-play-language-movement",
+    "/EN/blog/learning-materials-for-4-year-olds-patterns-stories-fine-motor",
+    "/EN/blog/learning-materials-for-5-year-olds-school-readiness-without-pressure",
+    "/EN/blog/learning-materials-for-6-year-olds-primary-transition-confidence",
+    "/EN/blog/practical-after-school-routine-bangna",
+    "/EN/blog/reading-routine-for-early-childhood-development",
+    "/EN/blog/sleep-routines-and-child-behavior",
+    "/EN/blog/things-to-do-kids-near-mega-bangna",
+    "/EN/blog/unusual-family-outings-bangkok-nearby",
+    "/EN/blog/what-to-bring-kids-playroom-bangna",
+    "/blog",
+    "/blog/after-school-care-bangna-working-parents",
+    "/blog/after-school-care-or-tutoring-bangna",
+    "/blog/building-emotional-regulation-in-children",
+    "/blog/calm-bedtime-routine-toddlers-preschoolers",
+    "/blog/can-six-year-old-learn-coding-with-ai",
+    "/blog/coding-robotics-lego-classes-kids-mega-bangna",
+    "/blog/creative-activities-kids-without-structured-classes",
+    "/blog/easy-thai-recipes-for-kids-under-3",
+    "/blog/first-playgroup-one-hour-two-hours-half-day",
+    "/blog/healthy-screen-habits-for-young-children",
+    "/blog/homework-support-not-private-tutoring-after-school",
+    "/blog/how-children-build-playable-game-with-ai",
+    "/blog/indoor-playground-or-creative-class-mega-bangna",
+    "/blog/kids-club-playgroup-bangkok-which-fits-your-day",
+    "/blog/kids-coding-trial-siamese-cat-creative-club",
+    "/blog/learning-materials-for-3-year-olds-play-language-movement",
+    "/blog/learning-materials-for-4-year-olds-patterns-stories-fine-motor",
+    "/blog/learning-materials-for-5-year-olds-school-readiness-without-pressure",
+    "/blog/learning-materials-for-6-year-olds-primary-transition-confidence",
+    "/blog/practical-after-school-routine-bangna",
+    "/blog/reading-routine-for-early-childhood-development",
+    "/blog/sleep-routines-and-child-behavior",
+    "/blog/things-to-do-kids-near-mega-bangna",
+    "/blog/unusual-family-outings-bangkok-nearby",
+    "/blog/what-to-bring-kids-playroom-bangna"
+  ]
+}

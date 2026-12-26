@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
+import phoneRoutes from "@/lib/approved-phone-routes.json";
 import { useEffect, useState } from "react";
 import { BLOG_CATEGORIES, BLOG_CATEGORY_LABELS, type BlogLanguage } from "@/lib/blog-shared";
 
@@ -59,6 +61,9 @@ export function PublicBlogShell({
   children: React.ReactNode;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const query = useSearchParams();
+  const approvedNumber = phoneRoutes.blog.includes(pathname) && !query.toString();
   const value = (item: { th: string; en: string }) => item[language];
   const local = (href: string) => language === "en" ? (href === "/" ? "/EN" : `/EN${href}`) : href;
 
@@ -148,7 +153,7 @@ export function PublicBlogShell({
                 <span>{language === "th" ? "เข้าใช้ Kids Playroom ตามรอบและจำนวนที่ยืนยัน" : "Kids Playroom entry by confirmed availability"}</span>
                 <a href="https://maps.app.goo.gl/XpYHkxenRu6gLvnFA" target="_blank" rel="noreferrer">{language === "th" ? "ดูเส้นทาง" : "Get directions"}</a>
                 <a href="mailto:Cafe@siamesecat.cafe">Cafe@siamesecat.cafe</a>
-                <a href="tel:+66952413028">+66 095 241 3028</a>
+                <a href="tel:+66952413028">{approvedNumber ? "+66 95 241 3028" : "+66 095 241 3028"}</a>
               </address>
             </div>
           </div>
